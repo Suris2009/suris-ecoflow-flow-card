@@ -1,8 +1,8 @@
-# Suris EcoFlow Flow Card 2.1.4
+# Suris EcoFlow Flow Card 2.1.5
 
-[Українська](README.md) · [Stable release 2.1.4](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.4) · [Download JS](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/download/v2.1.4/suris-ecoflow-flow-card.js)
+[Українська](README.md) · [Stable release 2.1.5](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.5) · [Download JS](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/download/v2.1.5/suris-ecoflow-flow-card.js)
 
-**Stable release 2.1.4.** [Changes](RELEASE_NOTES.md).
+**Stable release 2.1.5.** [Changes](RELEASE_NOTES.md).
 
 A Home Assistant energy flow card that brings the city grid, up to three EcoFlow stations, Home and individual consumers into one diagram.
 
@@ -44,11 +44,11 @@ Screenshots of the actual card with demonstration readings. Station names, entit
 
 ## Installation and upgrades
 
-Add `https://github.com/Suris2009/suris-ecoflow-flow-card` as a HACS custom Dashboard repository, install **2.1.4**, and reload the Home Assistant frontend. Add **Suris EcoFlow Flow Card** to your dashboard and select entities in the visual editor.
+Add `https://github.com/Suris2009/suris-ecoflow-flow-card` as a HACS custom Dashboard repository, install **2.1.5**, and reload the Home Assistant frontend. Add **Suris EcoFlow Flow Card** to your dashboard and select entities in the visual editor.
 
 HACS resource: `/hacsfiles/suris-ecoflow-flow-card/suris-ecoflow-flow-card.js`, type **JavaScript module**. An existing resource continues to use the same file.
 
-For manual installation, download the release JS file, put it in `www` under your Home Assistant configuration directory, and add `/local/suris-ecoflow-flow-card.js?v=2.1.4` as a **JavaScript module** resource. Restart Home Assistant if you have just created `www` for the first time.
+For manual installation, download the release JS file, put it in `www` under your Home Assistant configuration directory, and add `/local/suris-ecoflow-flow-card.js?v=2.1.5` as a **JavaScript module** resource. Restart Home Assistant if you have just created `www` for the first time.
 
 Upgrading from stable 2.0.8 or a 2.1 beta retains entities, consumers, colors and animation settings. Existing configurations initially use Classic; a Side flow selection already saved in the browser is also retained. No duplicate card or resource is needed.
 

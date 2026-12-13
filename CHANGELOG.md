@@ -1,3 +1,9 @@
+# 2.1.5 — Стабільний випуск / Stable release
+
+Випуск на основі 2.1.5-beta.1 з окремими показниками потужності станцій і розрахунком споживання дому. [Примітки до випуску](RELEASE_NOTES.md).
+
+Release based on 2.1.5-beta.1 with separate station power readings and calculated Home consumption. [Release notes](RELEASE_NOTES.md).
+
 # 2.1.5-beta.1 — Потужність станцій і споживання дому / Station power and Home consumption
 
 ## Українська
