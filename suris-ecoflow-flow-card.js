@@ -1,8 +1,8 @@
-/* Suris EcoFlow Flow Card v2.1.5 | MIT | No external dependencies. */
+/* Suris EcoFlow Flow Card v2.1.6 | MIT | No external dependencies. */
 (() => {
   'use strict';
   const TAG = 'suris-ecoflow-flow-card';
-  const VERSION = '2.1.5';
+  const VERSION = '2.1.6';
   const ANIMATIONS = ['dashes', 'dots', 'arrows', 'pulse', 'single_dot'];
   const NS = 'http://www.w3.org/2000/svg';
   let cardSequence = 0;
@@ -10,7 +10,7 @@
     type: `custom:${TAG}`, title: 'Енергопотоки', language: 'uk',
     grid: { name: 'Міська мережа' },
     auxiliary_1: { name: 'EcoFlow №2' }, auxiliary_2: { name: 'EcoFlow №3', visible: true },
-    main: { name: 'Головна EcoFlow' },
+    main: { name: 'Головна EcoFlow', show_xt60_1: true, show_xt60_2: true },
     home: { name: 'Дім' }, consumers: [],
     appearance: { layout: 'classic', show_layout_switch: true, grid_color: '#4b9fff', solar_color: '#ffcc42', main_color: '#27d9d5', threshold: 3, duration: 3, animation: 'dashes', dot_size: 5 }
   };
@@ -91,6 +91,9 @@
       if (result[key].show_name != null && typeof result[key].show_name !== 'boolean') throw new Error(`${key}.show_name must be a boolean`);
     }
     if (typeof result.auxiliary_2.visible !== 'boolean') throw new Error('auxiliary_2.visible must be a boolean');
+    for (const field of ['show_xt60_1', 'show_xt60_2']) {
+      if (typeof result.main[field] !== 'boolean') throw new Error(`main.${field} must be a boolean`);
+    }
     const number = (key) => a[key] == null || a[key] === '' ? DEFAULTS.appearance[key] : Number(a[key]);
     a.threshold = number('threshold'); a.duration = number('duration'); a.dot_size = number('dot_size');
     a.animation ||= 'dashes';
@@ -265,7 +268,11 @@
       const rebuild = !this._nodes || next.language !== this._config?.language;
       this._config = next; this._signature = '';
       this._layout = next.appearance.layout;
-      this._layoutStorageKey = `${TAG}:layout:${JSON.stringify([next.title, ...['grid', 'auxiliary_1', 'auxiliary_2', 'main', 'home'].map(key => Object.entries(next[key]).filter(([field]) => field !== 'name' && field !== 'show_name')), next.consumers.map(({ id, power }) => [id, power])])}`;
+      const displayFields = ['name', 'show_name', 'show_xt60_1', 'show_xt60_2'];
+      const entities = ['grid', 'auxiliary_1', 'auxiliary_2', 'main', 'home'].map(key =>
+        Object.entries(next[key]).filter(([field]) => !displayFields.includes(field))
+      );
+      this._layoutStorageKey = `${TAG}:layout:${JSON.stringify([next.title, ...entities, next.consumers.map(({ id, power }) => [id, power])])}`;
       try {
         const saved = JSON.parse(localStorage.getItem(this._layoutStorageKey));
         if (saved?.base === next.appearance.layout && ['classic', 'sideflow'].includes(saved.layout)) this._layout = saved.layout;
@@ -297,6 +304,9 @@
       const text = t(this._config), sideflow = this._layout === 'sideflow';
       this.shadowRoot.querySelector('.wrap').classList.toggle('sideflow', sideflow);
       const showAuxiliary2 = this._config.auxiliary_2.visible;
+      const { show_xt60_1: showXt60Input1, show_xt60_2: showXt60Input2 } = this._config.main;
+      this._values['main.solar_1'].parentElement.hidden = !showXt60Input1;
+      this._values['main.solar_2'].parentElement.hidden = !showXt60Input2;
       this.shadowRoot.querySelector('.wrap').classList.toggle('single-auxiliary', !showAuxiliary2);
       this._nodes.auxiliary_2.hidden = !showAuxiliary2;
       this._borders.auxiliary_2.hidden = !showAuxiliary2;
@@ -785,8 +795,8 @@
   };
   Object.assign(FIELD_LABELS.uk, { layout: 'Розташування блоків', show_layout_switch: 'Кнопка перемикання вигляду', show_name: 'Показувати назву над блоком у боковому вигляді', voltage: 'Напруга дому (необов’язково)', available_entity: 'Наявність міської мережі (необов’язково)' });
   Object.assign(FIELD_LABELS.en, { layout: 'Block layout', show_layout_switch: 'Show view switch', show_name: 'Show name above the block in Side flow', voltage: 'Home voltage (optional)', available_entity: 'Grid availability (optional)' });
-  Object.assign(FIELD_LABELS.uk, { visible: 'Показувати другу допоміжну станцію' });
-  Object.assign(FIELD_LABELS.en, { visible: 'Show the second auxiliary station' });
+  Object.assign(FIELD_LABELS.uk, { visible: 'Показувати другу допоміжну станцію', show_xt60_1: 'Показувати XT60(1)', show_xt60_2: 'Показувати XT60(2)' });
+  Object.assign(FIELD_LABELS.en, { visible: 'Show the second auxiliary station', show_xt60_1: 'Show XT60(1)', show_xt60_2: 'Show XT60(2)' });
   const entityField = (name, power = true) => ({ name, selector: { entity: power ? { domain: 'sensor' } : {} } });
   const textField = (name) => ({ name, selector: { text: {} } });
   const rgbToHsl = hex => {
@@ -904,7 +914,12 @@
         ['grid', text.grid, [textField('name'), { name: 'show_name', selector: { boolean: {} } }, entityField('power'), entityField('available_entity', false), textField('available_state')], text.gridHint],
         ['auxiliary_1', c.auxiliary_1.name || DEFAULTS.auxiliary_1.name, [...stationSchema, entityField('ac_input_power'), entityField('ac_output_power')], ''],
         ['auxiliary_2', c.auxiliary_2.name || DEFAULTS.auxiliary_2.name, [{ name: 'visible', selector: { boolean: {} } }, ...stationSchema, entityField('input_power'), entityField('output_power'), entityField('grid_charge_power'), entityField('transfer_power')], text.auxHint],
-        ['main', text.main, [...stationSchema, entityField('ac_input_power'), entityField('solar_input_power'), entityField('solar_input_power_2'), entityField('home_feed_power')], ''],
+        ['main', text.main, [
+          ...stationSchema, entityField('ac_input_power'),
+          { name: 'show_xt60_1', selector: { boolean: {} } }, entityField('solar_input_power'),
+          { name: 'show_xt60_2', selector: { boolean: {} } }, entityField('solar_input_power_2'),
+          entityField('home_feed_power')
+        ], ''],
         ['home', text.home, [textField('name'), { name: 'show_name', selector: { boolean: {} } }, { name: 'voltage', selector: { entity: { domain: 'sensor', device_class: 'voltage' } } }], `${text.sourceHint} ${text.homeDerived}`],
         ['appearance', c.language === 'en' ? 'Flow appearance' : 'Вигляд потоків', [{ name: 'layout', selector: { select: { mode: 'dropdown', options: ['classic', 'sideflow'].map(value => ({ value, label: text[value] })) } } }, { name: 'show_layout_switch', selector: { boolean: {} } }, { name: 'animation', selector: { select: { mode: 'dropdown', options: ANIMATIONS.map((value, i) => ({ value, label: (c.language === 'en' ? ['Current animation (dashes)', 'Moving dots', 'Moving arrows', 'Pulsing light strips', 'One moving dot'] : ['Поточна анімація (штрихи)', 'Рухомі точки', 'Рухомі стрілки', 'Пульсуючі світлові смуги', 'Одна рухома точка'])[i] })) } } }, { name: 'dot_size', selector: { number: { min: 2, max: 10, step: 1, mode: 'slider', unit_of_measurement: 'px' } } }, textField('grid_color'), textField('auxiliary_1_color'), textField('auxiliary_2_color'), textField('main_color'), { name: 'threshold', selector: { number: { min: 0, max: 1000, step: 1, mode: 'box', unit_of_measurement: text.watts } } }, { name: 'duration', selector: { number: { min: .5, max: 20, step: .5, mode: 'box', unit_of_measurement: 's' } } }], `${text.flowHint} ${c.language === 'en' ? 'Open a color below to choose a swatch or mix hue, saturation and brightness. Each source color applies to its border and outgoing flows. Home uses its active source color. Colors: red, green, #ff0000, rgb(255, 0, 0), hsl(120, 100%, 25%). An empty field restores the default color.' : 'Відкрий колір нижче, щоб обрати зразок або змішати відтінок, насиченість і яскравість. Колір джерела застосовується до його рамки та вихідних потоків. Рамка дому має колір активного джерела. Кольори: red, green, #ff0000, rgb(255, 0, 0), hsl(120, 100%, 25%). Порожнє поле повертає типовий колір.'}`]
       ];

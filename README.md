@@ -1,8 +1,8 @@
-# Suris EcoFlow Flow Card 2.1.5
+# Suris EcoFlow Flow Card 2.1.6
 
-[English](README_EN.md) · [Стабільний реліз 2.1.5](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.5) · [Завантажити JS](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/download/v2.1.5/suris-ecoflow-flow-card.js)
+[English](README_EN.md) · [Стабільний реліз 2.1.6](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.6) · [Завантажити JS](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/download/v2.1.6/suris-ecoflow-flow-card.js)
 
-**Стабільний випуск 2.1.5.** [Зміни](RELEASE_NOTES.md).
+**Стабільний випуск 2.1.6.** [Зміни](RELEASE_NOTES.md).
 
 Картка енергопотоків для Home Assistant, яка показує міську мережу, до трьох станцій EcoFlow, дім та індивідуальні споживачі в одній схемі.
 
@@ -31,6 +31,10 @@
 
 <img src="preview-sideflow-battery-beta-uk.png" width="390" alt="DELTA 2 Max і DELTA Max 2000 з кольоровими значками заряду, без RIVER Max. Демонстраційні показники.">
 
+## Показ входів XT60
+
+У розділі **«Головна EcoFlow»** вимкни **«Показувати XT60(1)»** або **«Показувати XT60(2)»**, щоб приховати відповідний рядок у класичному й боковому виглядах. За замовчуванням обидва перемикачі увімкнені. Повторне ввімкнення показує дані раніше вибраного датчика.
+
 ## Скриншоти
 
 Скриншоти реальної картки з демонстраційними показниками. Назви станцій, датчики та кольори налаштовуються.
@@ -45,11 +49,11 @@
 
 ## Встановлення та оновлення
 
-Додай `https://github.com/Suris2009/suris-ecoflow-flow-card` як користувацький репозиторій HACS для карток панелі огляду (Dashboard), встанови **2.1.5** та перезавантаж інтерфейс Home Assistant. Додай картку **Suris EcoFlow Flow Card** на панель і вибери сутності у візуальному редакторі.
+Додай `https://github.com/Suris2009/suris-ecoflow-flow-card` як користувацький репозиторій HACS для карток панелі огляду (Dashboard), встанови **2.1.6** та перезавантаж інтерфейс Home Assistant. Додай картку **Suris EcoFlow Flow Card** на панель і вибери сутності у візуальному редакторі.
 
 Ресурс HACS: `/hacsfiles/suris-ecoflow-flow-card/suris-ecoflow-flow-card.js`, тип **JavaScript module**. Якщо ресурс уже додано, використовується той самий файл.
 
-Для ручного встановлення завантаж JS-файл із релізу, поклади його до `www` у каталозі конфігурації Home Assistant та додай ресурс `/local/suris-ecoflow-flow-card.js?v=2.1.5` типу **JavaScript module**. Якщо каталог `www` створено вперше, перезапусти Home Assistant.
+Для ручного встановлення завантаж JS-файл із релізу, поклади його до `www` у каталозі конфігурації Home Assistant та додай ресурс `/local/suris-ecoflow-flow-card.js?v=2.1.6` типу **JavaScript module**. Якщо каталог `www` створено вперше, перезапусти Home Assistant.
 
 При оновленні зі стабільної 2.0.8 або бети 2.1 налаштування сутностей, приладів, кольорів і анімації зберігаються. Наявні картки початково використовують класичне розташування; збережений у браузері вибір бокового вигляду також залишається. Дублювати картку чи JS-ресурс не потрібно.
 

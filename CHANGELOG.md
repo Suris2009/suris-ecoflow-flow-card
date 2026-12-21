@@ -1,8 +1,14 @@
+# 2.1.6 — Показ входів XT60 / XT60 input visibility
+
+Для XT60(1) і XT60(2) додано окремі перемикачі в редакторі. Можна приховати один або обидва рядки в будь-якому вигляді картки. [Примітки до випуску](RELEASE_NOTES.md) · [Запит #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
+
+Separate editor switches for XT60(1) and XT60(2) let you hide either or both rows in both card views. [Release notes](RELEASE_NOTES.md) · [Issue #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
+
 # 2.1.5 — Стабільний випуск / Stable release
 
-Випуск на основі 2.1.5-beta.1 з окремими показниками потужності станцій і розрахунком споживання дому. [Примітки до випуску](RELEASE_NOTES.md).
+Випуск на основі 2.1.5-beta.1 з окремими показниками потужності станцій і розрахунком споживання дому. [Примітки до випуску](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.5).
 
-Release based on 2.1.5-beta.1 with separate station power readings and calculated Home consumption. [Release notes](RELEASE_NOTES.md).
+Release based on 2.1.5-beta.1 with separate station power readings and calculated Home consumption. [Release notes](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.5).
 
 # 2.1.5-beta.1 — Потужність станцій і споживання дому / Station power and Home consumption
 

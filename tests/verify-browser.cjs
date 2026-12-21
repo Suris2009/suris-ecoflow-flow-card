@@ -165,7 +165,7 @@ const root = path.resolve(__dirname, '..');
   const editor=await customElements.get('suris-ecoflow-flow-card').getConfigElement();editor.setConfig(config);editor.hass={states};document.body.append(editor);
   const forms=[...editor.shadowRoot.querySelectorAll('ha-form')];
   const fields=index=>forms[index].schema.map(field=>field.name).join(',');
-  if(fields(2)!=='name,soc,ac_input_power,ac_output_power'||fields(4)!=='name,soc,ac_input_power,solar_input_power,solar_input_power_2,home_feed_power'||fields(5)!=='name,show_name,voltage')throw new Error('Incorrect physical port fields');
+  if(fields(2)!=='name,soc,ac_input_power,ac_output_power'||fields(4)!=='name,soc,ac_input_power,show_xt60_1,solar_input_power,show_xt60_2,solar_input_power_2,home_feed_power'||fields(5)!=='name,show_name,voltage')throw new Error('Incorrect physical port fields');
   if(forms[4].computeLabel({name:'ac_input_power'})!=='Вхід з міста (AC IN)'||forms[4].computeLabel({name:'home_feed_power'})!=='Вихід на дім (AC OUT)')throw new Error('Outdated visual editor labels');
   const events=[];editor.addEventListener('config-changed',e=>events.push(e.detail.config));
   forms[5].dispatchEvent(new CustomEvent('value-changed',{detail:{value:{...forms[5].data,voltage:'sensor.home_voltage'}},bubbles:true,composed:true}));
@@ -178,6 +178,49 @@ const root = path.resolve(__dirname, '..');
   return{count:forms.length,events:events.length,homeVoltage:final.home.voltage,transfer:final.auxiliary_1.ac_output_power,solar2:final.main.solar_input_power_2,color3:final.appearance.auxiliary_2_color,stable};
  });
  assert.deepEqual(result,{count:7,events:4,homeVoltage:'sensor.home_voltage',transfer:'sensor.a_ac_out',solar2:'sensor.pv2',color3:'#ff8800',stable:true});
+ const xt60 = await page.evaluate(async () => {
+  const tag = 'suris-ecoflow-flow-card';
+  const editor = await customElements.get(tag).getConfigElement();
+  const preview = document.createElement(tag);
+  document.querySelector('#host').append(preview);
+  document.body.append(editor);
+  const mainForm = () => editor.shadowRoot.querySelector('ha-form[data-section="main"]');
+  const fields = ['show_xt60_1', 'show_xt60_2'];
+  const labels = () => fields.map(name => mainForm().computeLabel({ name }));
+  const readings = () => ['solar_1', 'solar_2'].map(field => {
+   const row = preview.shadowRoot.querySelector(`.main .${field}`);
+   return getComputedStyle(row).display === 'none' ? null : row.querySelector('.value').textContent;
+  });
+  const main = { ...config.main, solar_input_power: 'sensor.xt60_1', solar_input_power_2: 'sensor.xt60_2' };
+  preview.hass = { states: { ...states, 'sensor.xt60_1': { state: '200' }, 'sensor.xt60_2': { state: '150' } } };
+  editor.addEventListener('config-changed', ({ detail }) => {
+   const saved = JSON.parse(JSON.stringify(detail.config));
+   preview.setConfig(saved);
+   editor.setConfig(saved);
+  });
+  const views = {};
+  for (const layout of ['classic', 'sideflow']) {
+   const initial = { ...config, main, appearance: { ...config.appearance, layout } };
+   preview.setConfig(initial);
+   editor.setConfig(initial);
+   const layoutKey = preview._layoutStorageKey;
+   views[layout] = [readings()];
+   for (const [name, enabled] of [[fields[0], false], [fields[1], false], [fields[0], true], [fields[1], true]]) {
+    mainForm().dispatchEvent(new CustomEvent('value-changed', { detail: { value: { [name]: enabled } } }));
+    views[layout].push(readings());
+   }
+   if (preview._layoutStorageKey !== layoutKey) throw new Error('XT60 visibility changed the saved view key');
+  }
+  const booleanFields = fields.every(name => mainForm().schema.find(field => field.name === name)?.selector.boolean);
+  const uk = labels();
+  editor.setConfig({ ...config, language: 'en' });
+  const en = labels();
+  preview.remove();
+  editor.remove();
+  return { views, booleanFields, uk, en };
+ });
+ const portReadings = [['200 W', '150 W'], [null, '150 W'], [null, null], ['200 W', null], ['200 W', '150 W']];
+ assert.deepEqual(xt60, { views: { classic: portReadings, sideflow: portReadings }, booleanFields: true, uk: ['Показувати XT60(1)', 'Показувати XT60(2)'], en: ['Show XT60(1)', 'Show XT60(2)'] });
  const namedEditor=await page.evaluate(async()=>{
   const editor=await customElements.get('suris-ecoflow-flow-card').getConfigElement();editor.setConfig(config);editor.hass={states};document.body.append(editor);
   const initial=[...editor.shadowRoot.querySelectorAll('ha-form')],events=[];editor.addEventListener('config-changed',e=>{events.push(e.detail.config);editor.setConfig(e.detail.config)});
