@@ -1,22 +1,22 @@
-/* Suris EcoFlow Flow Card v2.1.6 | MIT | No external dependencies. */
+/* Suris EcoFlow Flow Card v2.1.7-beta.1 | MIT | No external dependencies. */
 (() => {
   'use strict';
   const TAG = 'suris-ecoflow-flow-card';
-  const VERSION = '2.1.6';
+  const VERSION = '2.1.7-beta.1';
   const ANIMATIONS = ['dashes', 'dots', 'arrows', 'pulse', 'single_dot'];
   const NS = 'http://www.w3.org/2000/svg';
   let cardSequence = 0;
   const DEFAULTS = {
     type: `custom:${TAG}`, title: 'Енергопотоки', language: 'uk',
     grid: { name: 'Міська мережа' },
-    auxiliary_1: { name: 'EcoFlow №2' }, auxiliary_2: { name: 'EcoFlow №3', visible: true },
+    auxiliary_1: { name: 'EcoFlow №2' }, auxiliary_2: { name: 'EcoFlow №3', visible: true, charge_source: 'grid', transfer_to_main: true },
     main: { name: 'Головна EcoFlow', show_xt60_1: true, show_xt60_2: true },
     home: { name: 'Дім' }, consumers: [],
     appearance: { layout: 'classic', show_layout_switch: true, grid_color: '#4b9fff', solar_color: '#ffcc42', main_color: '#27d9d5', threshold: 3, duration: 3, animation: 'dashes', dot_size: 5 }
   };
   const TEXT = {
-    uk: { grid: 'Міська мережа', main: 'Головна EcoFlow', home: 'Дім', title: 'Енергопотоки', input: 'Вхід', output: 'Вихід', soc: 'Заряд', gridInput: 'З міста', homeFeed: 'На дім', homeConsumption: 'Споживання', ownGridPower: 'Власне споживання з міста', source: 'Джерело', unknown: 'Невідомо', unavailable: 'Недоступно', select: 'Вибери сутності в редакторі картки', settings: 'Налаштування', homeDerived: 'Від міста споживання дому дорівнює потужності міського вводу мінус потужність, яку станції беруть з міста. Від EcoFlow картка використовує вихід головної станції на дім.', sourceHint: 'Мережа є — дім від міської мережі. Мережі немає — дім від головної EcoFlow. Вибери датчик наявності мережі в блоці міської мережі.', flowHint: 'Обрана анімація рухається від джерела до споживача. Розмір точок (2–10 px) діє для обох варіантів із точками. Більша потужність кожної лінії — більша швидкість. Більший базовий час — повільніший рух. Потік активний, коли потужність перевищує поріг. Відсутні або недоступні показники відображаються як —.', auxHint: 'Потужність передачі на головну станцію: вибери DC-вихід, якщо загальний вихід включає інші навантаження. Якщо поле порожнє, використовується загальний вихід.', editorError: 'Редактор Home Assistant ще завантажується. Закрий та відкрий редактор картки ще раз.', more: 'Докладніше', watts: 'W', mismatch: 'Стан міської мережі не розпізнано', setup: 'Вибери датчик наявності міської мережі' },
-    en: { grid: 'City grid', main: 'Main EcoFlow', home: 'Home', title: 'Energy flows', input: 'Input', output: 'Output', soc: 'Charge', gridInput: 'Grid input', homeFeed: 'To Home', homeConsumption: 'Consumption', ownGridPower: 'Station consumption from grid', source: 'Source', unknown: 'Unknown', unavailable: 'Unavailable', select: 'Select entities in the card editor', settings: 'Settings', homeDerived: 'On grid power, Home consumption is the grid meter reading minus station draw from the grid. On EcoFlow, the card uses the main station’s output to Home.', sourceHint: 'Grid available — home powered by grid. Grid absent — home powered by the main EcoFlow. Select the grid availability sensor in the city grid section.', flowHint: 'The selected animation moves from source to load. Dot size (2–10 px) applies to both dot styles. Higher power on each line increases its speed. A larger base time slows movement. A flow is active above the threshold. Missing or unavailable readings appear as —.', auxHint: 'Transfer power: use DC output if total output includes other loads. When empty, total output is used.', editorError: 'The Home Assistant editor is still loading. Close and reopen the card editor.', more: 'More information', watts: 'W', mismatch: 'Unrecognized grid availability state', setup: 'Select the grid availability sensor' }
+    uk: { grid: 'Міська мережа', main: 'Головна EcoFlow', home: 'Дім', title: 'Енергопотоки', input: 'Вхід', output: 'Вихід', soc: 'Заряд', gridInput: 'З міста', homeFeed: 'На дім', homeConsumption: 'Споживання', ownGridPower: 'Власне споживання з міста', source: 'Джерело', unknown: 'Невідомо', unavailable: 'Недоступно', select: 'Вибери сутності в редакторі картки', settings: 'Налаштування', homeDerived: 'Від міста споживання дому дорівнює потужності міського вводу мінус потужність, яку станції беруть з міста. Від EcoFlow картка використовує вихід головної станції на дім.', sourceHint: 'Мережа є — дім від міської мережі. Мережі немає — дім від головної EcoFlow. Вибери датчик наявності мережі в блоці міської мережі.', flowHint: 'Обрана анімація рухається від джерела до споживача. Розмір точок (2–10 px) діє для обох варіантів із точками. Більша потужність кожної лінії — більша швидкість. Більший базовий час — повільніший рух. Потік активний, коли потужність перевищує поріг. Відсутні або недоступні показники відображаються як —.', auxHint: 'Для заряджання від дому картка використовує датчик загального входу. Для передачі на головну станцію можна вибрати окремий DC-вихід, якщо загальний вихід включає інші навантаження. Якщо окремий датчик не вибрано, картка використовує загальний вихід.', editorError: 'Редактор Home Assistant ще завантажується. Закрий та відкрий редактор картки ще раз.', more: 'Докладніше', watts: 'W', mismatch: 'Стан міської мережі не розпізнано', setup: 'Вибери датчик наявності міської мережі' },
+    en: { grid: 'City grid', main: 'Main EcoFlow', home: 'Home', title: 'Energy flows', input: 'Input', output: 'Output', soc: 'Charge', gridInput: 'Grid input', homeFeed: 'To Home', homeConsumption: 'Consumption', ownGridPower: 'Station consumption from grid', source: 'Source', unknown: 'Unknown', unavailable: 'Unavailable', select: 'Select entities in the card editor', settings: 'Settings', homeDerived: 'On grid power, Home consumption is the grid meter reading minus station draw from the grid. On EcoFlow, the card uses the main station’s output to Home.', sourceHint: 'Grid available — home powered by grid. Grid absent — home powered by the main EcoFlow. Select the grid availability sensor in the city grid section.', flowHint: 'The selected animation moves from source to load. Dot size (2–10 px) applies to both dot styles. Higher power on each line increases its speed. A larger base time slows movement. A flow is active above the threshold. Missing or unavailable readings appear as —.', auxHint: 'Home charging uses the total input sensor. Select a dedicated DC output for transfer to the main station if total output includes other loads. If the transfer sensor is empty, the card uses total output.', editorError: 'The Home Assistant editor is still loading. Close and reopen the card editor.', more: 'More information', watts: 'W', mismatch: 'Unrecognized grid availability state', setup: 'Select the grid availability sensor' }
   };
   Object.assign(TEXT.uk, { consumers: 'Індивідуальні споживачі', consumer: 'Споживач', addConsumer: 'Додати споживача', removeConsumer: 'Видалити', consumerPower: 'Датчик потужності (W / kW)', consumerIcon: 'Іконка', consumerColor: 'Колір рамки споживача', consumerHint: 'Додай до 20 приладів. Зверху видно до шести активних із найбільшою потужністю. Поріг активності береться з налаштувань потоків. Потрібен датчик потужності, а не енергії kWh. Колір застосовується до рамки приладу. Спільні лінії рядів мають колір дому. Спочатку заповнюється нижній ряд. Без одного чи обох рядів висота автоматично зменшується.' });
   Object.assign(TEXT.en, { consumers: 'Individual consumers', consumer: 'Consumer', addConsumer: 'Add consumer', removeConsumer: 'Remove', consumerPower: 'Power sensor (W / kW)', consumerIcon: 'Icon', consumerColor: 'Consumer border color', consumerHint: 'Add up to 20 devices. The six active devices with the highest power appear at the top. Activity uses the flow threshold. Select power sensors, not kWh energy sensors. Each device color applies to its border. Shared row lines use the home color. The lower row fills first. Height shrinks automatically when one or both rows are unused.' });
@@ -91,6 +91,8 @@
       if (result[key].show_name != null && typeof result[key].show_name !== 'boolean') throw new Error(`${key}.show_name must be a boolean`);
     }
     if (typeof result.auxiliary_2.visible !== 'boolean') throw new Error('auxiliary_2.visible must be a boolean');
+    if (!['grid', 'home'].includes(result.auxiliary_2.charge_source)) throw new Error('auxiliary_2.charge_source must be grid or home');
+    if (typeof result.auxiliary_2.transfer_to_main !== 'boolean') throw new Error('auxiliary_2.transfer_to_main must be a boolean');
     for (const field of ['show_xt60_1', 'show_xt60_2']) {
       if (typeof result.main[field] !== 'boolean') throw new Error(`main.${field} must be a boolean`);
     }
@@ -171,7 +173,8 @@
         : usableGrid && (absentState ? String(gridState) === absentState : true) ? 'absent' : 'unknown';
     const source = positive(feedPower) ? 'main'
       : (feedPower != null && feedPower >= 0) || positive(gridPower) ? 'grid' : 'unknown';
-    const secondGridInput = p(c.auxiliary_2.grid_charge_power || c.auxiliary_2.input_power);
+    const chargeFromHome = c.auxiliary_2.charge_source === 'home';
+    const secondGridInput = chargeFromHome ? null : p(c.auxiliary_2.grid_charge_power || c.auxiliary_2.input_power);
     let homePower = null, powerOrigin = 'unknown';
     if (source === 'main') {
       homePower = feedPower;
@@ -185,7 +188,8 @@
     const flow_power = {
       grid_auxiliary_1: auxiliaryInput, grid_auxiliary_2: secondGridInput, grid_main: main.ac,
       auxiliary_1_main: auxiliaryOutput,
-      auxiliary_2_main: p(c.auxiliary_2.transfer_power || c.auxiliary_2.output_power),
+      auxiliary_2_main: c.auxiliary_2.transfer_to_main ? p(c.auxiliary_2.transfer_power || c.auxiliary_2.output_power) : null,
+      home_auxiliary_2: chargeFromHome ? auxiliary_2.input : null,
       grid_home: homePower, main_home: homePower
     };
     const flows = {
@@ -194,6 +198,7 @@
       grid_main: positive(main.ac),
       auxiliary_1_main: positive(flow_power.auxiliary_1_main),
       auxiliary_2_main: positive(flow_power.auxiliary_2_main),
+      home_auxiliary_2: positive(flow_power.home_auxiliary_2),
       grid_home: source === 'grid' && positive(homePower),
       main_home: source === 'main' && positive(homePower)
     };
@@ -268,7 +273,7 @@
       const rebuild = !this._nodes || next.language !== this._config?.language;
       this._config = next; this._signature = '';
       this._layout = next.appearance.layout;
-      const displayFields = ['name', 'show_name', 'show_xt60_1', 'show_xt60_2'];
+      const displayFields = ['name', 'show_name', 'show_xt60_1', 'show_xt60_2', 'charge_source', 'transfer_to_main'];
       const entities = ['grid', 'auxiliary_1', 'auxiliary_2', 'main', 'home'].map(key =>
         Object.entries(next[key]).filter(([field]) => !displayFields.includes(field))
       );
@@ -583,6 +588,7 @@
       const g = rect('grid'), a = rect('auxiliary_1'), b = rect('auxiliary_2'), m = rect('main'), h = rect('home'), sy = this._sideScale;
       const gap = h.x - g.right, auxLane = Math.max(a.bottom, b.bottom) + 12 * sy;
       const gridHomeY = g.y + g.h / 2;
+      const homeChargeX = h.x + h.w * .8, auxChargeX = b.x + b.w * .75, homeChargeLane = (h.bottom + b.y) / 2;
       const routes = {
         grid_main: `M ${g.x + g.w / 2} ${g.bottom} V ${m.y}`,
         grid_home: `M ${g.right} ${gridHomeY} C ${g.right + gap * .45} ${gridHomeY} ${h.x - gap * .25} ${h.y + h.h * .25} ${h.x} ${h.y + h.h * .25}`,
@@ -590,7 +596,8 @@
         auxiliary_1_main: `M ${a.x + a.w * .75} ${a.y} C ${a.x + a.w * .75} ${a.y - 20 * sy} ${m.x + m.w * .37} ${a.y - 20 * sy} ${m.x + m.w * .37} ${m.bottom}`,
         auxiliary_2_main: `M ${b.x + b.w * .66} ${b.y} C ${b.x + b.w * .66} ${b.y - 20 * sy} ${m.x + m.w * .77} ${b.y - 20 * sy} ${m.x + m.w * .77} ${m.bottom}`,
         grid_auxiliary_1: `M ${g.x} ${g.y + g.h * .65} H 6 V ${a.y - 12 * sy} H ${a.x + a.w * .25} V ${a.y}`,
-        grid_auxiliary_2: `M ${g.x} ${g.y + g.h * .35} H 2 V ${auxLane} H ${b.x + b.w * .25} V ${b.bottom}`
+        grid_auxiliary_2: `M ${g.x} ${g.y + g.h * .35} H 2 V ${auxLane} H ${b.x + b.w * .25} V ${b.bottom}`,
+        home_auxiliary_2: `M ${homeChargeX} ${h.bottom} C ${homeChargeX} ${homeChargeLane} ${auxChargeX} ${homeChargeLane} ${auxChargeX} ${b.y}`
       };
       for (const [id, node] of this._consumerNodes) {
         const c = rect(`consumer:${id}`), start = h.y + h.h * [.12, .28, .44, .56, .72, .88][Number(node.dataset.slot)], end = c.y + c.h / 2, span = c.x - h.right;
@@ -731,7 +738,8 @@
         grid_home: `M ${g.right} ${midY} H ${h.x}`,
         auxiliary_1_main: `M ${a.right} ${a.y + a.h / 2} H ${m.x}`,
         auxiliary_2_main: `M ${b.x} ${b.y + b.h / 2} H ${m.right}`,
-        main_home: `M ${m.right} ${homeLane} H ${h.x + h.w / 2} V ${h.bottom}`
+        main_home: `M ${m.right} ${homeLane} H ${h.x + h.w / 2} V ${h.bottom}`,
+        home_auxiliary_2: `M ${h.x + h.w * .8} ${h.bottom} V ${b.y}`
       };
       const journeys = {};
       for (const [row, lower] of [['lower', true], ['upper', false]]) {
@@ -747,10 +755,10 @@
       this._paintRoutes(base, rect, routes, journeys, false);
     }
     _paintRoutes(base, rect, routes, journeys, direct) {
-      if (!this._config.auxiliary_2.visible) {
-        delete routes.grid_auxiliary_2;
-        delete routes.auxiliary_2_main;
-      }
+      const { visible, charge_source, transfer_to_main } = this._config.auxiliary_2;
+      if (!visible || charge_source === 'home') delete routes.grid_auxiliary_2;
+      if (!visible || charge_source !== 'home') delete routes.home_auxiliary_2;
+      if (!visible || !transfer_to_main) delete routes.auxiliary_2_main;
       const geometry = JSON.stringify([base.width, base.height, routes, journeys, this._config.appearance.animation, direct]); if (geometry === this._geometry && this._svg.childElementCount) return;
       const oldFlows = this._flows;
       for (const [name, flow] of Object.entries(oldFlows)) if (!(name in routes)) for (const animation of flow._animations || []) animation.cancel();
@@ -797,6 +805,8 @@
   Object.assign(FIELD_LABELS.en, { layout: 'Block layout', show_layout_switch: 'Show view switch', show_name: 'Show name above the block in Side flow', voltage: 'Home voltage (optional)', available_entity: 'Grid availability (optional)' });
   Object.assign(FIELD_LABELS.uk, { visible: 'Показувати другу допоміжну станцію', show_xt60_1: 'Показувати XT60(1)', show_xt60_2: 'Показувати XT60(2)' });
   Object.assign(FIELD_LABELS.en, { visible: 'Show the second auxiliary station', show_xt60_1: 'Show XT60(1)', show_xt60_2: 'Show XT60(2)' });
+  Object.assign(FIELD_LABELS.uk, { charge_source: 'Джерело заряджання', transfer_to_main: 'Показувати потік на головну EcoFlow' });
+  Object.assign(FIELD_LABELS.en, { charge_source: 'Charging source', transfer_to_main: 'Show flow to the main EcoFlow' });
   const entityField = (name, power = true) => ({ name, selector: { entity: power ? { domain: 'sensor' } : {} } });
   const textField = (name) => ({ name, selector: { text: {} } });
   const rgbToHsl = hex => {
@@ -913,7 +923,12 @@
         ['', text.settings, [textField('title'), { name: 'language', selector: { select: { options: [{ value: 'uk', label: 'Українська' }, { value: 'en', label: 'English' }], mode: 'dropdown' } } }], ''],
         ['grid', text.grid, [textField('name'), { name: 'show_name', selector: { boolean: {} } }, entityField('power'), entityField('available_entity', false), textField('available_state')], text.gridHint],
         ['auxiliary_1', c.auxiliary_1.name || DEFAULTS.auxiliary_1.name, [...stationSchema, entityField('ac_input_power'), entityField('ac_output_power')], ''],
-        ['auxiliary_2', c.auxiliary_2.name || DEFAULTS.auxiliary_2.name, [{ name: 'visible', selector: { boolean: {} } }, ...stationSchema, entityField('input_power'), entityField('output_power'), entityField('grid_charge_power'), entityField('transfer_power')], text.auxHint],
+        ['auxiliary_2', c.auxiliary_2.name || DEFAULTS.auxiliary_2.name, [
+          { name: 'visible', selector: { boolean: {} } }, ...stationSchema,
+          { name: 'charge_source', selector: { select: { mode: 'dropdown', options: ['grid', 'home'].map(value => ({ value, label: text[value] })) } } },
+          entityField('input_power'), entityField('grid_charge_power'), entityField('output_power'),
+          { name: 'transfer_to_main', selector: { boolean: {} } }, entityField('transfer_power')
+        ], text.auxHint],
         ['main', text.main, [
           ...stationSchema, entityField('ac_input_power'),
           { name: 'show_xt60_1', selector: { boolean: {} } }, entityField('solar_input_power'),

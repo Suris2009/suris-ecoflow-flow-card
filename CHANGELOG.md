@@ -1,8 +1,14 @@
+# 2.1.7-beta.1 — Заряджання від дому / Charging from Home
+
+Друга допоміжна станція може заряджатися від дому. Вихідний потік на головну EcoFlow можна вимкнути окремо. [Примітки до випуску](RELEASE_NOTES.md)
+
+The second auxiliary station can charge from Home. Its outgoing flow to the main EcoFlow has a separate switch. [Release notes](RELEASE_NOTES.md)
+
 # 2.1.6 — Показ входів XT60 / XT60 input visibility
 
-Для XT60(1) і XT60(2) додано окремі перемикачі в редакторі. Можна приховати один або обидва рядки в будь-якому вигляді картки. [Примітки до випуску](RELEASE_NOTES.md) · [Запит #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
+Для XT60(1) і XT60(2) додано окремі перемикачі в редакторі. Можна приховати один або обидва рядки в будь-якому вигляді картки. [Примітки до випуску](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.6) · [Запит #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
 
-Separate editor switches for XT60(1) and XT60(2) let you hide either or both rows in both card views. [Release notes](RELEASE_NOTES.md) · [Issue #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
+Separate editor switches for XT60(1) and XT60(2) let you hide either or both rows in both card views. [Release notes](https://github.com/Suris2009/suris-ecoflow-flow-card/releases/tag/v2.1.6) · [Issue #1](https://github.com/Suris2009/suris-ecoflow-flow-card/issues/1)
 
 # 2.1.5 — Стабільний випуск / Stable release
 

@@ -15,7 +15,7 @@ const flow = () => JSON.parse(JSON.stringify(model(config,states).flows));
 set('sensor.grid',0);set('binary_sensor.grid','off');set('binary_sensor.source','off');
 set('sensor.a_in',0);set('sensor.b_in',0);set('sensor.a_out',150);set('sensor.b_out',200);
 set('sensor.m_in',.33,'kW');set('sensor.m_ac',0);set('sensor.m_pv',330);set('sensor.m_out',320);set('sensor.home',320);
-assert.deepEqual(flow(),{grid_auxiliary_1:false,grid_auxiliary_2:false,grid_main:false,auxiliary_1_main:true,auxiliary_2_main:true,grid_home:false,main_home:true});
+assert.deepEqual(flow(),{grid_auxiliary_1:false,grid_auxiliary_2:false,grid_main:false,auxiliary_1_main:true,auxiliary_2_main:true,home_auxiliary_2:false,grid_home:false,main_home:true});
 assert.equal(model(config,states).main.solar_1,330);
 assert.equal(model(config,states).main.input,undefined);
 assert.equal(config.main.input_power,undefined);
@@ -124,7 +124,7 @@ assert.equal(context.window.customCards.length,1);
 // Speed follows each route's own wattage, not grid total or a station's XT60 input.
 const speedConfig=merge({grid:{power:'sensor.grid',available_entity:'binary_sensor.grid'},auxiliary_1:{input_power:'sensor.a_in',grid_charge_power:'sensor.a_charge',output_power:'sensor.a_transfer',transfer_power:'sensor.a_unused_transfer'},auxiliary_2:{input_power:'sensor.b_in',output_power:'sensor.b_out'},main:{ac_input_power:'sensor.m_ac',output_power:'sensor.m_out',solar_input_power:'sensor.m_pv'}});
 set('sensor.m_out',0);set('binary_sensor.grid','on');set('sensor.grid',1000);set('sensor.a_in',900);set('sensor.a_charge',50);set('sensor.a_out',1000);set('sensor.a_transfer',.15,'kW');set('sensor.b_in',200);set('sensor.b_out',80);set('sensor.m_ac',300);set('sensor.m_pv',600);
-assert.deepEqual(JSON.parse(JSON.stringify(model(speedConfig,states).flow_power)),{grid_auxiliary_1:50,grid_auxiliary_2:200,grid_main:300,auxiliary_1_main:150,auxiliary_2_main:80,grid_home:450,main_home:450});
+assert.deepEqual(JSON.parse(JSON.stringify(model(speedConfig,states).flow_power)),{grid_auxiliary_1:50,grid_auxiliary_2:200,grid_main:300,auxiliary_1_main:150,auxiliary_2_main:80,home_auxiliary_2:null,grid_home:450,main_home:450});
 set('binary_sensor.grid','off');set('sensor.m_out',700);assert.equal(model(speedConfig,states).flow_power.main_home,700);
 assert.equal(model(speedConfig,states).flow_power.grid_auxiliary_1,50);
 assert.equal(model(speedConfig,states).flow_power.auxiliary_1_main,150);
@@ -185,6 +185,43 @@ readings = model(migrated,states);
 assert.equal(readings.auxiliary_1.own_grid_power,null);
 assert.equal(readings.flow_power.grid_auxiliary_1,null);
 console.log('PASS: physical port migration, full grid draw in Home balance, and Delta Max own grid consumption.');
+
+const homeCharging = merge({
+  ...config,
+  auxiliary_2: {
+    ...config.auxiliary_2, charge_source: 'home', transfer_to_main: false,
+    grid_charge_power: 'sensor.b_grid', transfer_power: 'sensor.b_transfer'
+  }
+});
+set('sensor.grid', 1000);
+set('sensor.a_in', 100);
+set('sensor.m_ac', 200);
+set('sensor.m_out', 0);
+set('sensor.b_in', 150);
+set('sensor.b_grid', 180);
+set('sensor.b_out', 28);
+set('sensor.b_transfer', 28);
+readings = model(homeCharging, states);
+assert.equal(readings.home.power, 700);
+assert.equal(readings.flow_power.home_auxiliary_2, 150);
+assert.equal(readings.flow_power.grid_auxiliary_2, null);
+assert.equal(readings.flow_power.auxiliary_2_main, null);
+assert.equal(readings.auxiliary_2.output, 28);
+assert(readings.flows.grid_home && readings.flows.home_auxiliary_2);
+assert(!readings.flows.grid_auxiliary_2 && !readings.flows.auxiliary_2_main);
+set('sensor.grid', 0);
+set('sensor.m_out', 480);
+set('binary_sensor.grid', 'off');
+readings = model(homeCharging, states);
+assert.equal(readings.home.power, 480);
+assert(readings.flows.main_home && readings.flows.home_auxiliary_2);
+for (const input of [0, 3, 'unavailable']) {
+  set('sensor.b_in', input);
+  assert(!model(homeCharging, states).flows.home_auxiliary_2);
+}
+assert.throws(() => merge({ auxiliary_2: { charge_source: 'unknown' } }));
+assert.throws(() => merge({ auxiliary_2: { transfer_to_main: 'false' } }));
+console.log('PASS: Home charging on grid and backup, Home power balance, isolated output and missing input.');
 
 const devices = Array.from({length:20},(_,i)=>({id:`load_${i}`,name:`Load ${i}`,power:20-i}));
 const ids = result => Array.from(result).filter(Boolean).map(device=>device.id);

@@ -103,6 +103,8 @@ In Side flow, long names end with two dots (`..`); tooltips retain full names. C
 
 The main station’s Home feed determines the source. Output above the threshold selects the main EcoFlow. An available nonnegative reading at or below the threshold selects the grid. If the EcoFlow output is unavailable, grid power above the threshold can identify grid supply.
 
+If the second auxiliary charges from a household outlet, choose **Home** as its **Charging source**. The **Home → station** line uses the input sensor, and its power is included in Home consumption. Turn off **Show flow to the main EcoFlow** if the station powers separate devices. Its output reading stays visible in the station block.
+
 On EcoFlow, Home consumption equals the main station’s AC OUT. On grid, the card subtracts the main and first auxiliary’s full AC IN readings and the second auxiliary’s configured grid draw from the grid meter. Unavailable inputs count as zero in this calculation. The first auxiliary’s AC IN tooltip shows station consumption from the grid as AC IN − AC OUT when both readings are available and AC IN is at least AC OUT.
 
 If the first auxiliary previously used `Total In Power`, check that **Grid input** points to `AC In Power` after updating. The card maps standard EcoFlow entity IDs by their shared device prefix. Select the sensor in the editor for renamed entities.

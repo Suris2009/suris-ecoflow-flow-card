@@ -221,6 +221,63 @@ const root = path.resolve(__dirname, '..');
  });
  const portReadings = [['200 W', '150 W'], [null, '150 W'], [null, null], ['200 W', null], ['200 W', '150 W']];
  assert.deepEqual(xt60, { views: { classic: portReadings, sideflow: portReadings }, booleanFields: true, uk: ['Показувати XT60(1)', 'Показувати XT60(2)'], en: ['Show XT60(1)', 'Show XT60(2)'] });
+ await page.evaluate(async () => {
+  const tag = 'suris-ecoflow-flow-card';
+  const preview = document.createElement(tag);
+  const editor = await customElements.get(tag).getConfigElement();
+  document.querySelector('#host').append(preview);
+  document.body.append(editor);
+  const stationForm = () => editor.shadowRoot.querySelector('ha-form[data-section="auxiliary_2"]');
+  const changeStation = value => stationForm().dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
+  const readings = {
+   'sensor.grid': { state: '1000' }, 'binary_sensor.grid_available': { state: 'on' },
+   'sensor.a_in': { state: '100' }, 'sensor.main_ac': { state: '200' }, 'sensor.main_out': { state: '0' },
+   'sensor.b_in': { state: '150' }, 'sensor.b_out': { state: '28' }, 'sensor.home_voltage': { state: '230' }
+  };
+  const consumers = Array.from({ length: 6 }, (_, index) => ({ name: `Device ${index + 1}`, power: 'sensor.load' }));
+  readings['sensor.load'] = { state: '83' };
+  editor.addEventListener('config-changed', ({ detail }) => preview.setConfig(detail.config));
+  for (const layout of ['classic', 'sideflow']) {
+   const initial = {
+    ...config, consumers,
+    grid: { ...config.grid, show_name: true }, home: { ...config.home, voltage: 'sensor.home_voltage', show_name: true },
+    auxiliary_2: { ...config.auxiliary_2, name: 'River Max' }, appearance: { ...config.appearance, layout }
+   };
+   for (const width of [320, 390, 768]) {
+    preview.style.width = `${width}px`;
+    editor.setConfig(initial);
+    preview.setConfig(initial);
+    readings['sensor.main_out'].state = '0';
+    readings['sensor.b_in'].state = '150';
+    preview.hass = { states: readings };
+    const layoutKey = preview._layoutStorageKey;
+    changeStation({ charge_source: 'home', transfer_to_main: false });
+    const flow = preview._flows.home_auxiliary_2;
+    if (preview._layoutStorageKey !== layoutKey || !flow?.classList.contains('active') || preview._flows.grid_auxiliary_2 || preview._flows.auxiliary_2_main) throw new Error(`${layout}: incorrect Home charging flows`);
+    if (preview._data.home.power !== 700 || preview._values['auxiliary_2.output'].textContent !== '28 W') throw new Error(`${layout}: incorrect Home balance or station output`);
+    const track = flow.querySelector('.flow-track');
+    const length = track.getTotalLength();
+    const base = preview._diagram.getBoundingClientRect();
+    const home = preview._nodes.home.getBoundingClientRect();
+    const station = preview._nodes.auxiliary_2.getBoundingClientRect();
+    const start = track.getPointAtLength(0);
+    const end = track.getPointAtLength(length);
+    if (Math.abs(start.y + base.top - home.bottom) > .5 || Math.abs(end.y + base.top - station.top) > .5 ||
+        start.x + base.left <= home.left || start.x + base.left >= home.right ||
+        end.x + base.left <= station.left || end.x + base.left >= station.right) throw new Error(`${layout}: detached Home charging line at ${width}px`);
+    readings['sensor.main_out'].state = '480';
+    preview.hass = { states: readings };
+    if (!preview._flows.main_home.classList.contains('active') || !flow.classList.contains('active') || preview._data.home.power !== 480) throw new Error(`${layout}: charging line missing on backup`);
+    readings['sensor.b_in'].state = 'unavailable';
+    preview.hass = { states: readings };
+    if (flow.classList.contains('active')) throw new Error(`${layout}: charging line active without input`);
+    changeStation({ visible: false });
+    if (preview._flows.home_auxiliary_2) throw new Error(`${layout}: charging line present for a hidden station`);
+   }
+  }
+  preview.remove();
+  editor.remove();
+ });
  const namedEditor=await page.evaluate(async()=>{
   const editor=await customElements.get('suris-ecoflow-flow-card').getConfigElement();editor.setConfig(config);editor.hass={states};document.body.append(editor);
   const initial=[...editor.shadowRoot.querySelectorAll('ha-form')],events=[];editor.addEventListener('config-changed',e=>{events.push(e.detail.config);editor.setConfig(e.detail.config)});
